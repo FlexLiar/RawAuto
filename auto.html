@@ -1,0 +1,984 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AutoHub 2.0 — Marketplace</title>
+  <style>
+    /* Design tokens & editorial palette (#19372d, #849b68, #f4f6f1) */
+    :root {
+      --forest: #19372d;
+      --forest-dark: #142a22;
+      --forest-hover: #2b5142;
+      --sage: #849b68;
+      --sage-soft: #f0f5e8;
+      --tint: #f4f6f1;
+      --tint-alt: #f5f7f3;
+      --ink: #17251f;
+      --muted: #7a877f;
+      --border: #e4e9e4;
+      --radius: 8px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;color:var(--ink);font-family:Arial,sans-serif;background:#fff;overflow-x:hidden}
+    a{text-decoration:none;color:inherit}
+    button,input,select,textarea{font:inherit}
+
+    /* Demo helper bar */
+    .demo-bar{background:#e9efe2;color:#233b2d;font-size:11px;padding:8px 7%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid #d5e0cb}
+    .demo-bar button{padding:6px 11px;font-size:10px}
+
+    /* Header */
+    header{height:76px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8ece7;position:sticky;top:0;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);z-index:10}
+    .brand{font-weight:900;font-size:23px;letter-spacing:-1px}
+    .brand span{color:var(--sage)}
+    .brand small{font-size:9px;letter-spacing:1px;color:#7b887f;margin-left:5px}
+    nav{display:flex;gap:24px;font-size:13px;color:#63716a}
+    nav a:hover{color:var(--forest)}
+    .auth{display:flex;gap:9px;align-items:center}
+    .solid,.outline{border:0;border-radius:6px;padding:12px 17px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:6px;transition:background .15s,border-color .15s}
+    .solid{background:var(--forest);color:#fff}
+    .solid:hover{background:var(--forest-hover)}
+    .outline{background:#fff;border:1px solid #dce4dc;color:#21362c}
+    .outline:hover{background:var(--tint-alt)}
+
+    /* Hero */
+    .hero{padding:72px 7% 86px;background:var(--tint);display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}
+    .hero-text>label,section label{font-size:10px;letter-spacing:2px;color:#7d9567;font-weight:700;text-transform:uppercase}
+    .hero h1{font-size:clamp(46px,5.6vw,74px);line-height:1.05;letter-spacing:-3px;margin:20px 0}
+    .hero h1 i,.heading h2 i,.split h2 i{color:var(--sage);font-style:normal}
+    .hero p{max-width:450px;color:#748078;line-height:1.8;font-size:15px}
+    .hero-buttons{display:flex;align-items:center;gap:22px;margin:28px 0 42px;flex-wrap:wrap}
+    .link{font-size:12px;font-weight:700}
+    .link:hover{color:var(--sage)}
+    .stats{display:flex;gap:34px;flex-wrap:wrap}
+    .stats b{font-size:16px}
+    .stats small{display:block;font-size:10px;color:#859088;font-weight:400;margin-top:5px}
+    .hero-photo{height:390px;border-radius:10px;background:url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1300&q=85') center/cover;box-shadow:0 18px 40px rgba(20,42,34,.12)}
+
+    /* Sections & Controls */
+    .section{padding:80px 7%}
+    .heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:26px;gap:16px;flex-wrap:wrap}
+    .heading h2,.split h2{font-size:clamp(32px,4vw,48px);letter-spacing:-2px;margin:12px 0}
+    .heading p,.split p{font-size:13px;color:var(--muted);line-height:1.7;margin:0}
+    .filters{display:grid;grid-template-columns:2fr 1fr 1fr 1.1fr auto;gap:10px;margin-bottom:24px}
+    .filters input,.filters select,.panel input,.panel select,.panel textarea,dialog input,dialog select,dialog textarea{
+      padding:12px 13px;border:1px solid #e1e7e1;border-radius:6px;min-width:0;background:#fff;font-size:12px;color:var(--ink)
+    }
+    .filters input:focus,.filters select:focus,.panel input:focus,.panel select:focus,.panel textarea:focus,dialog input:focus,dialog select:focus,dialog textarea:focus{
+      outline:2px solid rgba(132,155,104,.35);border-color:var(--sage)
+    }
+
+    /* Vehicle Grid */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:19px}
+    .car{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:#fff;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+    .car:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(23,37,31,.06)}
+    .car img{width:100%;height:192px;object-fit:cover;background:#edf1ec}
+    .car-body{padding:16px;display:flex;flex-direction:column;flex:1}
+    .car h3{font-size:16px;margin:0 0 7px}
+    .muted{color:#829087;font-size:11px;line-height:1.5}
+    .car-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:16px;gap:8px}
+    .money{font-weight:800;font-size:16px;color:var(--forest)}
+    .smallbtn{background:var(--sage-soft);border:0;border-radius:5px;padding:9px 12px;font-size:10px;font-weight:700;cursor:pointer;color:var(--forest);white-space:nowrap}
+    .smallbtn:hover{background:#e2ebd4}
+    .smallbtn.danger{background:#fdeceb;color:#9b2c2c}
+    .smallbtn.danger:hover{background:#fbd6d3}
+
+    /* Sell Split */
+    .split{background:#1b382e;color:#fff;padding:78px 7%;display:grid;grid-template-columns:1fr .95fr;gap:8%;align-items:center}
+    .split p{color:#b8c5bd;max-width:410px}
+    .panel{background:#fff;color:var(--ink);border-radius:9px;padding:24px;display:grid;gap:12px}
+    .panel h3{margin:0;font-size:20px}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .panel textarea{min-height:78px;resize:vertical}
+    .panel small{font-size:10px;color:#859088;text-align:center}
+    .file-label{display:grid;gap:8px;font-size:11px;color:#66766c;padding:10px;border:1px dashed #b9c8b9;border-radius:6px;cursor:pointer}
+    .file-label input{border:0;padding:0}
+    .photo-preview{width:100%;height:140px;object-fit:cover;border-radius:6px;border:1px solid var(--border)}
+
+    /* Notices, Metrics, Rows */
+    .notice{padding:13px 16px;background:#f1f5e9;color:#526742;font-size:12px;border-radius:6px;margin-bottom:20px}
+    .tinted{background:var(--tint-alt)}
+    .admin{background:#fff}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+    .metric{padding:20px;border:1px solid #e2e8e1;border-radius:7px;background:#fff}
+    .metric b{font-size:25px;display:block;color:var(--forest)}
+    .metric small{color:#829087;font-size:11px}
+    .admin-row{display:flex;align-items:center;justify-content:space-between;padding:14px;border:1px solid var(--border);margin:8px 0;border-radius:6px;font-size:12px;gap:12px;background:#fff}
+    .badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700;background:var(--sage-soft);color:var(--forest);text-transform:capitalize}
+    .badge.pending{background:#fff5e6;color:#9c5b00}
+    .badge.rejected{background:#fdeceb;color:#9b2c2c}
+    .pay-row{display:flex;gap:10px;max-width:560px;margin-top:8px}
+    .pay-row input{flex:1;min-width:0;padding:12px;border:1px solid #e1e7e1;border-radius:6px;font-size:12px}
+
+    /* Footer, Toast, Dialogs */
+    footer{padding:35px 7%;background:var(--forest-dark);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    footer p,footer>small{font-size:11px;color:#aebdb4;margin:0}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#18372d;color:#fff;padding:13px 19px;border-radius:6px;font-size:12px;z-index:50;transition:.2s;pointer-events:none;max-width:92vw;text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    dialog{border:0;border-radius:10px;width:min(460px,92vw);padding:28px;box-shadow:0 20px 70px rgba(0,0,0,.22);position:relative}
+    dialog::backdrop{background:rgba(16,39,31,.8)}
+    .x{position:absolute;right:13px;top:9px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--ink)}
+    dialog form{display:grid;gap:12px}
+    dialog h2{margin:0;font-size:24px;letter-spacing:-.5px}
+    dialog p{font-size:12px;color:#758179;margin:0;line-height:1.5}
+    .switch{text-align:center}
+    .switch a{color:#66834e;font-weight:700}
+    .action-price{font-size:23px;font-weight:800;margin:4px 0;color:var(--forest)}
+    .action-content{display:grid;gap:11px}
+    .action-content img{width:100%;height:190px;object-fit:cover;border-radius:6px}
+    .action-content hr{border:0;border-top:1px solid var(--border);margin:6px 0}
+    .action-content h3{margin:0;font-size:16px}
+    .error-inline{color:#9b2c2c;font-size:11px;margin:0}
+    [hidden]{display:none!important}
+
+    @media(max-width:920px){
+      .filters{grid-template-columns:1fr 1fr}
+      .filters input{grid-column:1/-1}
+    }
+    @media(max-width:850px){
+      header{padding:0 4%}
+      nav{gap:12px}
+      .hero,.section,.split,.demo-bar{padding-left:5%;padding-right:5%}
+      .grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:620px){
+      header{height:auto;min-height:68px;flex-wrap:wrap;padding:13px 5%;gap:12px}
+      nav{order:3;width:100%;justify-content:space-between;gap:5px;font-size:11px}
+      .auth{margin-left:auto}
+      .auth button{padding:10px;font-size:10px}
+      .hero{grid-template-columns:1fr;padding-top:46px}
+      .hero-photo{height:230px}
+      .hero h1{font-size:48px}
+      .section{padding-top:56px;padding-bottom:56px}
+      .grid{grid-template-columns:1fr}
+      .split{grid-template-columns:1fr;padding-top:56px;padding-bottom:56px}
+      .metrics{grid-template-columns:1fr 1fr}
+      .admin-row{align-items:flex-start;flex-direction:column}
+      footer{align-items:flex-start;flex-direction:column}
+      .pay-row{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-bar">
+    <span><strong>AutoHub 2.0 Preview:</strong> Resilient mock store enabled (persists in <code>localStorage</code> when <code>/api</code> is offline).</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="outline" id="demoBuyerBtn">Quick login: Demo Buyer</button>
+      <button type="button" class="solid" id="demoAdminBtn">Quick login: Demo Admin</button>
+      <button type="button" class="outline" id="resetDemoBtn">Reset mock data</button>
+    </div>
+  </div>
+
+  <header>
+    <a class="brand" href="#">A<span>utoHub</span><small>2.0</small></a>
+    <nav>
+      <a href="#inventory">Buy cars</a>
+      <a href="#sell">Sell a car</a>
+      <a href="#auctions">Bidding</a>
+      <a href="#rent">Rentals</a>
+      <a href="#dashboard" id="dashboardLink" hidden>Dashboard</a>
+    </nav>
+    <div class="auth" id="authArea">
+      <button type="button" class="outline" id="loginOpen">Log in</button>
+      <button type="button" class="solid" id="registerOpen">Create account</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-text">
+      <label>THE SMARTER WAY TO MOVE</label>
+      <h1>Your next drive<br><i>starts right here.</i></h1>
+      <p>Discover, buy, sell, bid, and rent vehicles — all in one trusted marketplace.</p>
+      <div class="hero-buttons">
+        <a class="solid" href="#inventory">Explore vehicles ↗</a>
+        <a href="#sell" class="link">List your car →</a>
+      </div>
+      <div class="stats">
+        <b>Buy <small>with confidence</small></b>
+        <b>Sell <small>with ease</small></b>
+        <b>Rent <small>on your terms</small></b>
+      </div>
+    </div>
+    <div class="hero-photo" role="img" aria-label="Featured sports car in showroom"></div>
+  </section>
+
+  <main>
+    <section class="section" id="inventory">
+      <div class="heading">
+        <div>
+          <label>THE COLLECTION</label>
+          <h2>Find your <i>perfect drive.</i></h2>
+          <p>Browse approved listings from the AutoHub marketplace.</p>
+        </div>
+      </div>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search make, model, or year">
+        <select id="make" aria-label="Filter by make">
+          <option value="">All makes</option>
+          <option>Toyota</option>
+          <option>Mercedes-Benz</option>
+          <option>BMW</option>
+          <option>Honda</option>
+          <option>Lexus</option>
+        </select>
+        <select id="type" aria-label="Filter by body type">
+          <option value="">All types</option>
+          <option>SUV</option>
+          <option>Sedan</option>
+          <option>Coupe</option>
+          <option>Truck</option>
+        </select>
+        <select id="sort" aria-label="Sort vehicles">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to high</option>
+          <option value="price-desc">Price: High to low</option>
+          <option value="year-desc">Year: Newest first</option>
+        </select>
+        <button type="button" class="outline" id="refresh">Search</button>
+      </div>
+      <div class="grid" id="cars"><p>Loading vehicles…</p></div>
+    </section>
+
+    <section class="split" id="sell">
+      <div>
+        <label>HAVE A CAR TO SELL?</label>
+        <h2>Give your car<br>a <i>new destination.</i></h2>
+        <p>Create an account, submit your vehicle details, and let the AutoHub admin review your listing before it goes live.</p>
+      </div>
+      <form id="sellForm" class="panel">
+        <h3>Submit a vehicle</h3>
+        <div class="two">
+          <input name="make" placeholder="Make (e.g. Toyota)" required>
+          <input name="model" placeholder="Model (e.g. Camry)" required>
+        </div>
+        <div class="two">
+          <input name="year" type="number" min="1980" max="2027" placeholder="Year" required>
+          <select name="type" required>
+            <option value="">Body type</option>
+            <option>SUV</option>
+            <option>Sedan</option>
+            <option>Coupe</option>
+            <option>Truck</option>
+            <option>Hatchback</option>
+            <option>Van</option>
+          </select>
+        </div>
+        <input name="price" type="number" min="1" placeholder="Asking price in NGN" required>
+        <div class="two">
+          <input name="mileage" placeholder="Mileage e.g. 45,000 km">
+          <input name="fuel" placeholder="Fuel type">
+        </div>
+        <input name="image" type="url" placeholder="Photo URL (optional)">
+        <label class="file-label">
+          Upload vehicle photo (JPG, PNG or WebP, max 5MB)
+          <input id="photoInput" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <img id="photoPreview" class="photo-preview" alt="Selected vehicle preview" hidden>
+        <textarea name="description" placeholder="Tell buyers about the vehicle"></textarea>
+        <button class="solid" type="submit">Submit for review ↗</button>
+        <small>Listings are not public until approved by an administrator.</small>
+      </form>
+    </section>
+
+    <section class="section" id="auctions">
+      <div class="heading">
+        <div>
+          <label>MAKE YOUR MOVE</label>
+          <h2>Vehicle <i>bidding.</i></h2>
+          <p>Sign in to place a bid on any approved vehicle. Demo bids are stored in the active store.</p>
+        </div>
+      </div>
+      <div class="notice">Bidding is a demonstration workflow. No money is collected and no purchase is finalized.</div>
+      <div class="grid" id="auctionCars"></div>
+    </section>
+
+    <section class="section tinted" id="rent">
+      <div class="heading">
+        <div>
+          <label>FLEXIBLE JOURNEYS</label>
+          <h2>Explore <i>rentals.</i></h2>
+          <p>Request a rental date range for an available listed vehicle.</p>
+        </div>
+      </div>
+      <div class="grid" id="rentCars"></div>
+    </section>
+
+    <!-- Restored User Dashboard Section (was missing in original HTML) -->
+    <section class="section" id="dashboard" hidden>
+      <div class="heading">
+        <div>
+          <label>YOUR ACCOUNT</label>
+          <h2>My <i>dashboard.</i></h2>
+          <p>Manage your vehicle submissions, bids, rental requests, and notifications.</p>
+        </div>
+        <button type="button" class="outline" id="refreshDashboard">Refresh</button>
+      </div>
+      <div id="myDashboard"></div>
+      <h3 style="margin-top:26px">Notifications</h3>
+      <div id="myNotifications"></div>
+    </section>
+
+    <section class="admin section tinted" id="admin" hidden>
+      <div class="heading">
+        <div>
+          <label>CONTROL CENTRE</label>
+          <h2>Admin <i>dashboard.</i></h2>
+        </div>
+      </div>
+      <div class="metrics" id="metrics"></div>
+      <h3>Vehicle listings for review</h3>
+      <div id="adminCars"></div>
+      <div id="adminActivity"></div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#">A<span>utoHub</span><small>2.0</small></a>
+    <p>One destination for your next move.</p>
+    <small>© 2026 AutoHub 2.0. Marketplace preview.</small>
+  </footer>
+
+  <dialog id="authDialog">
+    <button type="button" class="x" id="authClose" aria-label="Close">×</button>
+    <form id="authForm">
+      <h2 id="authTitle">Welcome back</h2>
+      <p id="authSub">Sign in to your AutoHub account.</p>
+      <input name="name" id="authName" placeholder="Full name">
+      <input name="email" type="email" placeholder="Email address" required>
+      <input name="password" type="password" placeholder="Password (8+ characters)" required minlength="8">
+      <button class="solid" id="authSubmit">Log in</button>
+      <p class="switch" id="authSwitch">New to AutoHub? <a href="#" id="switchMode">Create an account</a></p>
+    </form>
+  </dialog>
+
+  <dialog id="actionDialog">
+    <button type="button" class="x" id="actionClose" aria-label="Close">×</button>
+    <div id="actionContent"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "autohub_2_mock_store_v1";
+    const FALLBACK_IMG = "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=80";
+
+    const DEFAULT_STORE = () => ({
+      nextCarId: 7,
+      nextBidId: 2,
+      nextRentalId: 2,
+      nextNotifId: 3,
+      users: [
+        { id: 1, name: "Tunde Adeyemi", email: "buyer@autohub.ng", role: "user" },
+        { id: 2, name: "Amina Bello", email: "admin@autohub.ng", role: "admin" }
+      ],
+      cars: [
+        { id: 1, user_id: 1, seller_name: "Tunde Adeyemi", make: "Toyota", model: "Land Cruiser Prado", year: 2022, type: "SUV", price: 68500000, mileage: "28,400 km", fuel: "Petrol", status: "approved", image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=80", description: "Foreign-used TX-L trim with leather interior, 360° camera, and full service history.", auction_start_price: 55000000, auction_end: "2027-01-10 18:00:00" },
+        { id: 2, user_id: 1, seller_name: "Tunde Adeyemi", make: "Mercedes-Benz", model: "C300 AMG Line", year: 2021, type: "Sedan", price: 42000000, mileage: "34,100 km", fuel: "Petrol", status: "approved", image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=900&q=80", description: "Panoramic sunroof, Burmester audio, and clean customs papers.", auction_start_price: 36000000, auction_end: "2027-01-09 15:30:00" },
+        { id: 3, user_id: 2, seller_name: "AutoHub Verified", make: "BMW", model: "M4 Coupe", year: 2020, type: "Coupe", price: 59000000, mileage: "19,800 km", fuel: "Petrol", status: "approved", image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80", description: "TwinPower Turbo inline-6, carbon interior trim, and sport exhaust.", auction_start_price: 50000000, auction_end: "2027-01-12 20:00:00" },
+        { id: 4, user_id: 1, seller_name: "Tunde Adeyemi", make: "Honda", model: "Accord Touring", year: 2020, type: "Sedan", price: 21500000, mileage: "52,000 km", fuel: "Petrol", status: "approved", image: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=900&q=80", description: "Fuel-efficient 1.5T engine, Apple CarPlay, and accident-free body.", auction_start_price: 18000000, auction_end: "2027-01-08 12:00:00" },
+        { id: 5, user_id: 2, seller_name: "AutoHub Verified", make: "Lexus", model: "RX 350", year: 2021, type: "SUV", price: 49500000, mileage: "31,200 km", fuel: "Petrol", status: "approved", image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=900&q=80", description: "Smooth V6 crossover, Mark Levinson sound, and ventilated seats.", auction_start_price: 42000000, auction_end: "2027-01-14 16:00:00" },
+        { id: 6, user_id: 2, seller_name: "AutoHub Verified", make: "Toyota", model: "Hilux GR Sport", year: 2023, type: "Truck", price: 54000000, mileage: "14,500 km", fuel: "Diesel", status: "approved", image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80", description: "4x4 double cab, heavy-duty suspension, ideal for city or rough terrain.", auction_start_price: 48000000, auction_end: "2027-01-15 19:00:00" }
+      ],
+      bids: [{ id: 1, car_id: 2, user_id: 1, make: "Mercedes-Benz", model: "C300 AMG Line", amount: 38500000 }],
+      rentals: [{ id: 1, car_id: 5, user_id: 1, make: "Lexus", model: "RX 350", start_date: "2027-01-03", end_date: "2027-01-06", status: "pending" }],
+      reviews: [
+        { seller_id: 1, rating: 5, comment: "Transparent seller and exact match to photos." },
+        { seller_id: 2, rating: 5, comment: "Verified handover and clean documentation." }
+      ],
+      notifications: [
+        { id: 1, title: "Welcome to AutoHub 2.0", body: "Explore approved listings, place demo bids, or request rentals.", created_at: "Today" },
+        { id: 2, title: "Listing approved", body: "2022 Toyota Land Cruiser Prado is live on the marketplace.", created_at: "Today" }
+      ]
+    });
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      const fresh = DEFAULT_STORE();
+      saveStore(fresh);
+      return fresh;
+    }
+    function saveStore(store) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+    }
+
+    let mockDB = loadStore();
+    let user = null, authMode = "login", cars = [], uploadedPhotoDataUrl = "";
+    const $ = id => document.getElementById(id);
+    const money = n => "₦" + Number(n || 0).toLocaleString("en-NG");
+
+    // Safe XSS escaping for all user-generated strings
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+    function safeUrl(u) {
+      if (!u) return FALLBACK_IMG;
+      const s = String(u).trim();
+      if (/^(https?:\/\/|data:image\/(jpeg|png|webp);base64,)/i.test(s)) return s;
+      return FALLBACK_IMG;
+    }
+
+    let toastTimer;
+    function toast(msg) {
+      $("toast").textContent = msg;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3000);
+    }
+
+    function debounce(fn, delay = 220) {
+      let t;
+      return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), delay); };
+    }
+
+    // Resilient API layer: tries /api first when available, falls back cleanly to localStorage mock store
+    let backendAvailable = null;
+    async function api(url, options = {}) {
+      if (backendAvailable !== false) {
+        try {
+          const r = await fetch("/api" + url, {
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+            ...options
+          });
+          const ct = r.headers.get("content-type") || "";
+          if (ct.includes("application/json")) {
+            backendAvailable = true;
+            const data = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(data.error || "Request failed.");
+            return data;
+          }
+          backendAvailable = false;
+        } catch (err) {
+          if (backendAvailable === true) throw err;
+          backendAvailable = false;
+        }
+      }
+      return mockApi(url, options);
+    }
+
+    function mockApi(url, options = {}) {
+      const method = (options.method || "GET").toUpperCase();
+      const body = options.body ? JSON.parse(options.body) : {};
+      const [path, queryStr] = url.split("?");
+      const params = new URLSearchParams(queryStr || "");
+
+      if (path === "/me") return { user };
+      if (path === "/cars" && method === "GET") {
+        const q = (params.get("q") || "").trim().toLowerCase();
+        const make = params.get("make") || "";
+        const type = params.get("type") || "";
+        const sort = params.get("sort") || "featured";
+        let list = mockDB.cars.filter(c => {
+          if (c.status !== "approved") return false;
+          if (make && c.make !== make) return false;
+          if (type && c.type !== type) return false;
+          if (q && !`${c.make} ${c.model} ${c.year} ${c.type}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+        else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
+        else if (sort === "year-desc") list.sort((a, b) => b.year - a.year);
+        return { cars: list };
+      }
+      if (path === "/cars" && method === "POST") {
+        if (!user) throw new Error("Please sign in to submit a vehicle.");
+        const car = {
+          id: mockDB.nextCarId++,
+          user_id: user.id,
+          seller_name: user.name,
+          make: body.make,
+          model: body.model,
+          year: Number(body.year),
+          type: body.type,
+          price: Number(body.price),
+          mileage: body.mileage || "Not supplied",
+          fuel: body.fuel || "Not supplied",
+          image: safeUrl(body.image || uploadedPhotoDataUrl || FALLBACK_IMG),
+          description: body.description || "Contact the seller for more information.",
+          status: "pending",
+          auction_start_price: Math.round(Number(body.price) * 0.85),
+          auction_end: null
+        };
+        mockDB.cars.unshift(car);
+        mockDB.notifications.unshift({ id: mockDB.nextNotifId++, title: "Listing submitted", body: `${car.year} ${car.make} ${car.model} is awaiting review.`, created_at: "Just now" });
+        saveStore(mockDB);
+        return { id: car.id, message: "Submitted for review." };
+      }
+      const carMatch = path.match(/^\/cars\/(\d+)$/);
+      if (carMatch && method === "GET") {
+        const id = Number(carMatch[1]);
+        const car = mockDB.cars.find(c => c.id === id);
+        if (!car) throw new Error("Vehicle not found.");
+        const bids = mockDB.bids.filter(b => b.car_id === id);
+        return { car, highestBid: bids.length ? Math.max(...bids.map(b => b.amount)) : 0 };
+      }
+      const bidMatch = path.match(/^\/cars\/(\d+)\/bids$/);
+      if (bidMatch && method === "POST") {
+        if (!user) throw new Error("Please sign in to place a bid.");
+        const id = Number(bidMatch[1]);
+        const car = mockDB.cars.find(c => c.id === id);
+        const amount = Number(body.amount);
+        const bids = mockDB.bids.filter(b => b.car_id === id);
+        const floor = Math.max(car.auction_start_price || 0, bids.length ? Math.max(...bids.map(b => b.amount)) : 0);
+        if (!amount || amount <= floor) throw new Error(`Bid must exceed ${money(floor)}.`);
+        mockDB.bids.unshift({ id: mockDB.nextBidId++, car_id: id, user_id: user.id, make: car.make, model: car.model, amount });
+        mockDB.notifications.unshift({ id: mockDB.nextNotifId++, title: "Bid placed", body: `${money(amount)} on ${car.year} ${car.make} ${car.model}.`, created_at: "Just now" });
+        saveStore(mockDB);
+        return { message: `Bid of ${money(amount)} recorded.` };
+      }
+      const rentMatch = path.match(/^\/cars\/(\d+)\/rentals$/);
+      if (rentMatch && method === "POST") {
+        if (!user) throw new Error("Please sign in to request a rental.");
+        const id = Number(rentMatch[1]);
+        const car = mockDB.cars.find(c => c.id === id);
+        if (!body.startDate || !body.endDate) throw new Error("Select both start and end dates.");
+        if (body.endDate < body.startDate) throw new Error("End date must be on or after start date.");
+        mockDB.rentals.unshift({ id: mockDB.nextRentalId++, car_id: id, user_id: user.id, make: car.make, model: car.model, start_date: body.startDate, end_date: body.endDate, status: "pending" });
+        saveStore(mockDB);
+        return { message: `Rental request sent for ${car.make} ${car.model}.` };
+      }
+      const enqMatch = path.match(/^\/cars\/(\d+)\/enquiries$/);
+      if (enqMatch && method === "POST") {
+        if (!user) throw new Error("Please sign in to send an enquiry.");
+        if (!body.message || body.message.trim().length < 3) throw new Error("Write a brief enquiry message.");
+        return { message: "Enquiry sent to the seller." };
+      }
+      const revPost = path.match(/^\/cars\/(\d+)\/reviews$/);
+      if (revPost && method === "POST") {
+        if (!user) throw new Error("Please sign in to submit a review.");
+        const car = mockDB.cars.find(c => c.id === Number(revPost[1]));
+        if (!body.comment || body.comment.trim().length < 5) throw new Error("Review comment must be at least 5 characters.");
+        mockDB.reviews.push({ seller_id: car.user_id, rating: Number(body.rating) || 5, comment: body.comment.trim() });
+        saveStore(mockDB);
+        return { message: "Seller review saved." };
+      }
+      const revGet = path.match(/^\/sellers\/(\d+)\/reviews$/);
+      if (revGet && method === "GET") {
+        const list = mockDB.reviews.filter(r => r.seller_id === Number(revGet[1]));
+        const avg = list.length ? (list.reduce((s, r) => s + r.rating, 0) / list.length).toFixed(1) : null;
+        return { average: { rating: avg, count: list.length } };
+      }
+      const aucMatch = path.match(/^\/cars\/(\d+)\/auction$/);
+      if (aucMatch && method === "POST") {
+        const car = mockDB.cars.find(c => c.id === Number(aucMatch[1]));
+        if (!car) throw new Error("Vehicle not found.");
+        if (!body.endAt || !body.startPrice) throw new Error("Provide auction end time and starting bid.");
+        car.auction_end = body.endAt.replace("T", " ") + ":00";
+        car.auction_start_price = Number(body.startPrice);
+        saveStore(mockDB);
+        return { message: "Auction scheduled." };
+      }
+      if (path === "/auth/login" || path === "/auth/register") {
+        const found = mockDB.users.find(u => u.email.toLowerCase() === String(body.email || "").toLowerCase());
+        const logged = found || {
+          id: mockDB.users.length + 1,
+          name: body.name || String(body.email || "Member").split("@")[0],
+          email: body.email,
+          role: String(body.email || "").toLowerCase().includes("admin") ? "admin" : "user"
+        };
+        if (!found) { mockDB.users.push(logged); saveStore(mockDB); }
+        return { user: logged };
+      }
+      if (path === "/auth/logout") return { ok: true };
+      if (path === "/dashboard") {
+        return {
+          listings: user?.role === "admin" ? mockDB.cars : mockDB.cars.filter(c => c.user_id === user?.id),
+          bids: mockDB.bids,
+          rentals: mockDB.rentals,
+          notifications: mockDB.notifications
+        };
+      }
+      const notifMatch = path.match(/^\/notifications\/(\d+)\/read$/);
+      if (notifMatch && method === "PATCH") {
+        mockDB.notifications = mockDB.notifications.filter(n => n.id !== Number(notifMatch[1]));
+        saveStore(mockDB);
+        return { ok: true };
+      }
+      if (path === "/admin/overview") {
+        return {
+          users: mockDB.users.length,
+          pendingCars: mockDB.cars.filter(c => c.status === "pending").length,
+          approvedCars: mockDB.cars.filter(c => c.status === "approved").length,
+          bids: mockDB.bids.length
+        };
+      }
+      if (path === "/admin/cars") return { cars: mockDB.cars };
+      const revAdmin = path.match(/^\/admin\/cars\/(\d+)$/);
+      if (revAdmin && method === "PATCH") {
+        const car = mockDB.cars.find(c => c.id === Number(revAdmin[1]));
+        if (car) { car.status = body.status; saveStore(mockDB); }
+        return { ok: true };
+      }
+      if (path === "/payments/initialize") {
+        throw new Error("Preview mode: configure Paystack keys on your backend to process live payments.");
+      }
+      return {};
+    }
+
+    function carCard(c, mode = "buy") {
+      const ends = mode === "bid" && c.auction_end ? ` · Ends ${esc(c.auction_end)}` : "";
+      const label = mode === "rent" ? "Request rental" : mode === "bid" ? "Place bid" : "View details";
+      return `<article class="car">
+        <img src="${esc(safeUrl(c.image))}" alt="${esc(c.make)} ${esc(c.model)}" onerror="this.src='${FALLBACK_IMG}'">
+        <div class="car-body">
+          <h3>${esc(c.year)} ${esc(c.make)} ${esc(c.model)}</h3>
+          <div class="muted">${esc(c.type)} · ${esc(c.mileage || "Mileage not supplied")} · ${esc(c.fuel || "Fuel not supplied")}${ends}</div>
+          <div class="car-foot">
+            <span class="money">${money(c.price)}</span>
+            <button type="button" class="smallbtn" data-action="${mode}" data-id="${Number(c.id)}">${label} →</button>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    async function loadCars() {
+      try {
+        const params = new URLSearchParams({
+          q: $("search").value,
+          make: $("make").value,
+          type: $("type").value,
+          sort: $("sort").value
+        });
+        const d = await api("/cars?" + params);
+        cars = d.cars || [];
+        $("cars").innerHTML = cars.length ? cars.map(c => carCard(c, "buy")).join("") : "<p>No matching approved vehicles found.</p>";
+        $("auctionCars").innerHTML = cars.length ? cars.map(c => carCard(c, "bid")).join("") : "<p>No matching vehicles for bidding.</p>";
+        $("rentCars").innerHTML = cars.length ? cars.map(c => carCard(c, "rent")).join("") : "<p>No matching vehicles for rental.</p>";
+      } catch (e) { toast(e.message); }
+    }
+
+    function openAuth(mode) {
+      authMode = mode;
+      $("authTitle").textContent = mode === "login" ? "Welcome back" : "Create your account";
+      $("authSub").textContent = mode === "login" ? "Sign in to continue." : "Join AutoHub to buy, sell, bid, and request rentals.";
+      $("authName").hidden = mode === "login";
+      $("authName").required = mode === "register";
+      $("authSubmit").textContent = mode === "login" ? "Log in" : "Create account";
+      $("authSwitch").innerHTML = mode === "login"
+        ? 'New to AutoHub? <a href="#" id="switchMode">Create an account</a>'
+        : 'Already registered? <a href="#" id="switchMode">Log in</a>';
+      $("authDialog").showModal();
+    }
+
+    async function loadDashboard() {
+      if (!user) return;
+      try {
+        const d = await api("/dashboard");
+        $("myDashboard").innerHTML = `
+          <h3>My vehicle listings</h3>
+          ${(d.listings || []).map(c => `<div class="admin-row">
+            <span><b>${esc(c.year)} ${esc(c.make)} ${esc(c.model)}</b><br><span class="badge ${esc(c.status)}">${esc(c.status)}</span> · <small>${money(c.price)}</small></span>
+            <span>${c.status === "approved" ? `<button type="button" class="smallbtn" data-auction="${Number(c.id)}">Schedule auction</button>` : "Awaiting review"}</span>
+          </div>`).join("") || "<p>No listings submitted yet.</p>"}
+          <h3 style="margin-top:22px">My bids</h3>
+          ${(d.bids || []).map(b => `<div class="admin-row"><span>${esc(b.make)} ${esc(b.model)}</span><b>${money(b.amount)}</b></div>`).join("") || "<p>No bids yet.</p>"}
+          <h3 style="margin-top:22px">My rental requests</h3>
+          ${(d.rentals || []).map(r => `<div class="admin-row"><span>${esc(r.make)} ${esc(r.model)} · ${esc(r.start_date)} to ${esc(r.end_date)}</span><span class="badge ${esc(r.status)}">${esc(r.status)}</span></div>`).join("") || "<p>No rental requests yet.</p>"}
+          <h3 style="margin-top:22px">Marketplace payment</h3>
+          <p class="muted">Paystack checkout activates once payment credentials are configured.</p>
+          <div class="pay-row">
+            <input id="paymentAmount" type="number" min="1" placeholder="Amount in NGN">
+            <button type="button" class="solid" id="startPayment">Continue to secure checkout</button>
+          </div>`;
+        $("myNotifications").innerHTML = (d.notifications || []).map(n => `<div class="admin-row">
+          <span><b>${esc(n.title)}</b><br><small>${esc(n.body)} · ${esc(n.created_at)}</small></span>
+          <button type="button" class="smallbtn" data-notify="${Number(n.id)}">Mark read</button>
+        </div>`).join("") || "<p>No notifications.</p>";
+      } catch (e) { toast(e.message); }
+    }
+
+    async function loadAdmin() {
+      try {
+        const d = await api("/admin/overview");
+        $("metrics").innerHTML = Object.entries({
+          Users: d.users,
+          "Pending listings": d.pendingCars,
+          "Approved cars": d.approvedCars,
+          Bids: d.bids
+        }).map(([k, v]) => `<div class="metric"><b>${Number(v || 0)}</b><small>${esc(k)}</small></div>`).join("");
+        const l = await api("/admin/cars");
+        $("adminCars").innerHTML = (l.cars || []).map(c => `<div class="admin-row">
+          <span><b>${esc(c.year)} ${esc(c.make)} ${esc(c.model)}</b><br><small>${esc(c.seller_name || "Seed listing")} · ${money(c.price)}</small> <span class="badge ${esc(c.status)}">${esc(c.status)}</span></span>
+          <span>${c.status === "pending"
+            ? `<button type="button" class="smallbtn" data-review="${Number(c.id)}" data-status="approved">Approve</button><button type="button" class="smallbtn danger" data-review="${Number(c.id)}" data-status="rejected">Reject</button>`
+            : ""}</span>
+        </div>`).join("") || "<p>No listings yet.</p>";
+      } catch (e) { toast(e.message); }
+    }
+
+    function refreshAuth() {
+      if (user) {
+        $("authArea").innerHTML = `<span style="font-size:12px">Hi, ${esc(String(user.name || "User").split(" ")[0])}</span><button type="button" class="outline" id="logoutBtn">Log out</button>`;
+        $("dashboardLink").hidden = false;
+        $("dashboard").hidden = false;
+        $("logoutBtn").onclick = async () => {
+          await api("/auth/logout", { method: "POST" });
+          user = null;
+          refreshAuth();
+          toast("You have logged out.");
+        };
+        $("admin").hidden = user.role !== "admin";
+        if (user.role === "admin") loadAdmin();
+        loadDashboard();
+      } else {
+        $("authArea").innerHTML = '<button type="button" class="outline" id="loginOpen">Log in</button><button type="button" class="solid" id="registerOpen">Create account</button>';
+        $("loginOpen").onclick = () => openAuth("login");
+        $("registerOpen").onclick = () => openAuth("register");
+        $("admin").hidden = true;
+        $("dashboard").hidden = true;
+        $("dashboardLink").hidden = true;
+      }
+    }
+
+    // Photo preview & size guard (max 5MB)
+    $("photoInput").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) { uploadedPhotoDataUrl = ""; $("photoPreview").hidden = true; return; }
+      if (file.size > 5 * 1024 * 1024) {
+        e.target.value = "";
+        uploadedPhotoDataUrl = "";
+        $("photoPreview").hidden = true;
+        toast("Photo must be 5MB or smaller.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedPhotoDataUrl = String(reader.result || "");
+        $("photoPreview").src = uploadedPhotoDataUrl;
+        $("photoPreview").hidden = false;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Quick login & reset helpers
+    $("demoBuyerBtn").onclick = () => { user = mockDB.users[0]; refreshAuth(); toast("Signed in as Demo Buyer (Tunde)."); };
+    $("demoAdminBtn").onclick = () => { user = mockDB.users[1]; refreshAuth(); toast("Signed in as Demo Admin (Amina)."); };
+    $("resetDemoBtn").onclick = () => {
+      mockDB = DEFAULT_STORE();
+      saveStore(mockDB);
+      user = null;
+      refreshAuth();
+      loadCars();
+      toast("Mock marketplace data reset.");
+    };
+
+    $("refreshDashboard").onclick = loadDashboard;
+    $("myNotifications").addEventListener("click", async e => {
+      const b = e.target.closest("[data-notify]");
+      if (!b) return;
+      try { await api("/notifications/" + b.dataset.notify + "/read", { method: "PATCH" }); loadDashboard(); toast("Notification marked read."); }
+      catch (err) { toast(err.message); }
+    });
+
+    $("authClose").onclick = () => $("authDialog").close();
+    $("actionClose").onclick = () => $("actionDialog").close();
+    $("authSwitch").addEventListener("click", e => {
+      if (e.target.id === "switchMode") { e.preventDefault(); openAuth(authMode === "login" ? "register" : "login"); }
+    });
+
+    $("authForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      try {
+        const data = await api("/auth/" + authMode, {
+          method: "POST",
+          body: JSON.stringify({ name: f.get("name"), email: f.get("email"), password: f.get("password") })
+        });
+        $("authDialog").close();
+        e.target.reset();
+        user = data.user;
+        refreshAuth();
+        toast("Welcome to AutoHub, " + user.name + "!");
+      } catch (err) { toast(err.message); }
+    });
+
+    $("sellForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {};
+      ["make", "model", "year", "type", "price", "mileage", "fuel", "image", "description"].forEach(k => payload[k] = fd.get(k));
+      try {
+        await api("/cars", { method: "POST", body: JSON.stringify(payload) });
+        e.target.reset();
+        uploadedPhotoDataUrl = "";
+        $("photoPreview").hidden = true;
+        toast("Listing submitted for admin approval.");
+        loadDashboard();
+        if (user?.role === "admin") loadAdmin();
+      } catch (err) {
+        toast(err.message);
+        if (err.message.toLowerCase().includes("sign in")) openAuth("login");
+      }
+    });
+
+    const debouncedLoadCars = debounce(loadCars, 200);
+    $("refresh").onclick = loadCars;
+    $("search").addEventListener("input", debouncedLoadCars);
+    ["make", "type", "sort"].forEach(id => $(id).addEventListener("change", loadCars));
+
+    document.addEventListener("click", async e => {
+      const review = e.target.closest("[data-review]");
+      if (review) {
+        try {
+          await api("/admin/cars/" + review.dataset.review, { method: "PATCH", body: JSON.stringify({ status: review.dataset.status }) });
+          toast("Listing " + review.dataset.status + ".");
+          loadAdmin(); loadCars(); loadDashboard();
+        } catch (err) { toast(err.message); }
+        return;
+      }
+
+      const auction = e.target.closest("[data-auction]");
+      if (auction) {
+        const carId = auction.dataset.auction;
+        $("actionContent").innerHTML = `<div class="action-content">
+          <h2>Schedule auction</h2>
+          <label>End date &amp; time</label>
+          <input id="aucEnd" type="datetime-local" value="2027-01-20T18:00">
+          <label>Starting bid (NGN)</label>
+          <input id="aucStart" type="number" min="1" placeholder="e.g. 25000000">
+          <p class="error-inline" id="aucErr" hidden></p>
+          <button type="button" class="solid" id="saveAuction">Save auction</button>
+        </div>`;
+        $("actionDialog").showModal();
+        $("saveAuction").onclick = async () => {
+          try {
+            const r = await api("/cars/" + carId + "/auction", {
+              method: "POST",
+              body: JSON.stringify({ endAt: $("aucEnd").value, startPrice: Number($("aucStart").value) })
+            });
+            $("actionDialog").close();
+            toast(r.message);
+            loadCars(); loadDashboard();
+          } catch (err) {
+            $("aucErr").textContent = err.message;
+            $("aucErr").hidden = false;
+          }
+        };
+        return;
+      }
+
+      const pay = e.target.closest("#startPayment");
+      if (pay) {
+        try {
+          const r = await api("/payments/initialize", { method: "POST", body: JSON.stringify({ amount: Number($("paymentAmount").value), purpose: "marketplace_fee" }) });
+          if (r.authorizationUrl) window.location.href = r.authorizationUrl;
+        } catch (err) { toast(err.message); }
+        return;
+      }
+
+      const b = e.target.closest("[data-action]");
+      if (!b) return;
+      const mode = b.dataset.action, id = b.dataset.id;
+      try {
+        const d = await api("/cars/" + id);
+        const img = esc(safeUrl(d.car.image));
+        const title = `${esc(d.car.year)} ${esc(d.car.make)} ${esc(d.car.model)}`;
+        if (mode === "bid") {
+          $("actionContent").innerHTML = `<div class="action-content">
+            <img src="${img}" alt="${title}">
+            <h2>${title}</h2>
+            <p>Current highest bid: <b>${money(d.highestBid || d.car.auction_start_price || 0)}</b></p>
+            <p>Auction closes: ${esc(d.car.auction_end || "not scheduled")}</p>
+            <input id="bidAmount" type="number" min="1" placeholder="Your bid in NGN">
+            <p class="error-inline" id="actionErr" hidden></p>
+            <button type="button" class="solid" id="sendBid">Submit bid</button>
+          </div>`;
+          $("actionDialog").showModal();
+          $("sendBid").onclick = async () => {
+            try {
+              const r = await api("/cars/" + id + "/bids", { method: "POST", body: JSON.stringify({ amount: Number($("bidAmount").value) }) });
+              $("actionDialog").close();
+              toast(r.message);
+              loadDashboard();
+            } catch (err) {
+              $("actionErr").textContent = err.message;
+              $("actionErr").hidden = false;
+            }
+          };
+        } else if (mode === "rent") {
+          $("actionContent").innerHTML = `<div class="action-content">
+            <img src="${img}" alt="${title}">
+            <h2>Request ${title}</h2>
+            <label>Start date</label><input id="rentStart" type="date" value="2027-01-05">
+            <label>End date</label><input id="rentEnd" type="date" value="2027-01-08">
+            <textarea id="rentMessage" placeholder="Optional message"></textarea>
+            <p class="error-inline" id="actionErr" hidden></p>
+            <button type="button" class="solid" id="sendRental">Send rental request</button>
+          </div>`;
+          $("actionDialog").showModal();
+          $("sendRental").onclick = async () => {
+            try {
+              const r = await api("/cars/" + id + "/rentals", {
+                method: "POST",
+                body: JSON.stringify({ startDate: $("rentStart").value, endDate: $("rentEnd").value, message: $("rentMessage").value })
+              });
+              $("actionDialog").close();
+              toast(r.message);
+              loadDashboard();
+            } catch (err) {
+              $("actionErr").textContent = err.message;
+              $("actionErr").hidden = false;
+            }
+          };
+        } else {
+          const reviews = d.car.user_id ? await api("/sellers/" + d.car.user_id + "/reviews") : null;
+          $("actionContent").innerHTML = `<div class="action-content">
+            <img src="${img}" alt="${title}">
+            <h2>${title}</h2>
+            <p>${esc(d.car.description || "Contact the seller for more information.")}</p>
+            <div class="action-price">${money(d.car.price)}</div>
+            ${reviews ? `<p class="muted">Seller rating: ${esc(reviews.average.rating || "No ratings yet")} / 5 (${Number(reviews.average.count || 0)} reviews)</p>` : ""}
+            <textarea id="enquiryMessage" placeholder="Write a message to the seller"></textarea>
+            <p class="error-inline" id="actionErr" hidden></p>
+            <button type="button" class="solid" id="sendEnquiry">Send enquiry</button>
+            ${d.car.user_id ? `<hr><h3>Review seller</h3>
+              <select id="reviewRating"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select>
+              <textarea id="reviewComment" placeholder="Share your experience (5+ characters)"></textarea>
+              <button type="button" class="outline" id="sendReview">Submit review</button>` : ""}
+          </div>`;
+          $("actionDialog").showModal();
+          $("sendEnquiry").onclick = async () => {
+            try {
+              const r = await api("/cars/" + id + "/enquiries", { method: "POST", body: JSON.stringify({ message: $("enquiryMessage").value }) });
+              $("actionDialog").close();
+              toast(r.message);
+            } catch (err) { $("actionErr").textContent = err.message; $("actionErr").hidden = false; }
+          };
+          if ($("sendReview")) {
+            $("sendReview").onclick = async () => {
+              try {
+                const r = await api("/cars/" + id + "/reviews", { method: "POST", body: JSON.stringify({ rating: Number($("reviewRating").value), comment: $("reviewComment").value }) });
+                $("actionDialog").close();
+                toast(r.message);
+              } catch (err) { $("actionErr").textContent = err.message; $("actionErr").hidden = false; }
+            };
+          }
+        }
+      } catch (err) {
+        toast(err.message);
+        if (err.message.toLowerCase().includes("sign in")) openAuth("login");
+      }
+    });
+
+    (async () => {
+      try {
+        const d = await api("/me");
+        user = d.user;
+        refreshAuth();
+        await loadCars();
+      } catch (e) { toast(e.message); }
+    })();
+  </script>
+</body>
+</html>
